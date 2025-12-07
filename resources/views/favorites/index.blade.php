@@ -1,88 +1,95 @@
 <x-app-layout>
     <div class="max-w-7xl mx-auto px-4 lg:px-6 py-8 space-y-6">
 
-        <h1 class="text-3xl font-bold text-yellow-400 mb-6">
-            Улюблені товари
-        </h1>
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="space-y-2">
+                <p class="text-xs uppercase tracking-[0.25em] text-slate-400">список</p>
+                <h1 class="text-3xl font-bold text-amber-300">Вибране</h1>
+                <p class="text-slate-300">
+                    Швидкий доступ до скіни, які ти не хочеш втрачати з поля зору. Додавай у кошик або переглядай деталі.
+                </p>
+            </div>
+
+            <a href="{{ route('shop.index') }}" class="btn-dark-outline">
+                Повернутися до каталогу
+            </a>
+        </div>
 
         @if($favorites->count())
+            @php
+                $rarityColors = [
+                    'Ширпотреб' => 'rarity-gray',
+                    'Промислове' => 'rarity-sky',
+                    'Армійське' => 'rarity-blue',
+                    'Заборонене' => 'rarity-purple',
+                    'Засекречене' => 'rarity-pink',
+                    'Таємне' => 'rarity-red',
+                    'Вкрай рідкісний' => 'rarity-gold',
+                ];
+            @endphp
+
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 @foreach($favorites as $fav)
                     @php $product = $fav->product; @endphp
 
                     @if($product)
+                        <div class="card-neo border border-slate-700/60 rounded-2xl p-4 flex flex-col relative overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-br from-white/6 via-transparent to-transparent opacity-30 pointer-events-none"></div>
 
-                        {{-- === КАРТКА ЯК У МАГАЗИНІ === --}}
-                        <div class="bg-[#0A1220] border border-gray-800 rounded-2xl p-4 
-                                    hover:border-yellow-400 transition shadow flex flex-col">
+                            <div class="w-full h-40 bg-slate-900/60 rounded-xl border border-slate-800 grid place-content-center overflow-hidden relative z-10">
+                                <div class="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent"></div>
+                                <img src="{{ asset('storage/'.$product->image) }}"
+                                     class="w-full h-full object-contain relative z-10">
+                            </div>
 
-                            {{-- Фото --}}
-                            <img src="{{ asset('storage/'.$product->image) }}"
-                                 class="w-full h-44 object-contain rounded-xl mb-4">
-
-                            {{-- Назва --}}
-                            <h3 class="text-yellow-300 font-semibold mb-1 text-sm leading-tight line-clamp-3">
+                            <h3 class="text-amber-200 font-semibold mt-3 text-sm leading-tight line-clamp-3 relative z-10">
                                 {{ $product->name }}
                             </h3>
 
-                            {{-- Категорія --}}
-                            <p class="text-gray-400 text-xs mb-3">
+                            <p class="text-slate-400 text-xs mb-3 relative z-10">
                                 {{ $product->category->name ?? 'Без категорії' }}
                             </p>
 
-
-                            {{-- Бейджі рідкості + якості --}}
-                            <div class="flex flex-wrap gap-2 mb-3">
-
-                                {{-- Рідкість --}}
-                                @php
-                                    $rarityColors = [
-                                        'Ширпотреб' => 'bg-gray-600 text-white',
-                                        'Промислове' => 'bg-blue-600 text-white',
-                                        'Армійське' => 'bg-green-600 text-white',
-                                        'Заборонене' => 'bg-purple-600 text-white',
-                                        'Засекречене' => 'bg-pink-600 text-white',
-                                        'Таємне' => 'bg-red-600 text-white',
-                                        'Вкрай рідкісний' => 'bg-yellow-500 text-black',
-                                    ];
-                                @endphp
+                            <div class="flex flex-wrap gap-2 mb-3 text-[11px] font-semibold relative z-10 min-h-[48px]">
 
                                 @if($product->rarity)
-                                    <span class="px-3 py-1 rounded-lg text-xs font-semibold {{ $rarityColors[$product->rarity] ?? 'bg-gray-700' }}">
+                                    <span class="pill {{ $rarityColors[$product->rarity] ?? '' }}">
                                         {{ $product->rarity }}
                                     </span>
                                 @endif
 
-                                {{-- Якість --}}
                                 @if($product->quality)
-                                    <span class="px-3 py-1 bg-slate-800 border border-slate-600 rounded-lg text-xs text-gray-200">
+                                    <span class="pill pill-soft">
                                         {{ $product->quality }}
                                     </span>
                                 @endif
 
+                                @if($product->stattrak)
+                                    <span class="pill badge-stattrak">
+                                        StatTrak
+                                    </span>
+                                @endif
+
+                                <span class="pill pill-soft">
+                                    ID: {{ $product->id }}
+                                </span>
                             </div>
 
+                            <div class="mt-auto pt-2 flex justify-between items-center relative z-10">
 
-                            {{-- Низ картки --}}
-                            <div class="mt-auto pt-2 flex justify-between items-center">
-
-                                {{-- Ціна --}}
-                                <span class="text-yellow-400 font-bold text-base whitespace-nowrap">
-                                    {{ number_format($product->price, 0, '.', ' ') }} ₴
+                                <span class="text-amber-300 font-bold text-base whitespace-nowrap">
+                                    ₴{{ number_format($product->price, 0, '.', ' ') }}
                                 </span>
 
-                                {{-- Кнопки --}}
                                 <div class="flex gap-2">
                                     <a href="{{ route('shop.show', $product->id) }}"
-                                       class="px-3 py-1.5 bg-sky-700 hover:bg-sky-600
-                                              text-white text-xs font-semibold rounded-lg">
+                                       class="btn-dark-outline text-xs px-3">
                                         Детальніше
                                     </a>
 
                                     <a href="{{ route('favorite.toggle', ['id' => $product->id]) }}"
-                                       class="px-3 py-1.5 bg-red-600 hover:bg-red-500
-                                              text-white text-xs font-bold rounded-lg">
-                                        ✕
+                                       class="btn-dark-outline text-xs px-3">
+                                        Прибрати
                                     </a>
                                 </div>
 
@@ -94,13 +101,13 @@
                 @endforeach
             </div>
         @else
-            <p class="text-gray-400">
-                У тебе ще немає улюблених товарів.
-                Додай кілька з
-                <a href="{{ route('shop.index') }}" class="text-yellow-400 hover:text-yellow-300 underline">
+            <div class="card-neo border border-slate-700/60 p-8 text-slate-300">
+                У тебе поки немає елементів у вибраному.
+                Додай вподобані предмети з
+                <a href="{{ route('shop.index') }}" class="text-amber-300 hover:text-amber-200 underline">
                     каталогу
                 </a>.
-            </p>
+            </div>
         @endif
 
     </div>

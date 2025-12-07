@@ -15,6 +15,8 @@ class User extends Authenticatable
         'email',
         'password',
         'role',       // admin / user
+        'api_key',
+        'avatar_path',
     ];
 
     protected $hidden = [
@@ -44,5 +46,13 @@ class User extends Authenticatable
     public function favorites()
     {
         return $this->hasMany(Favorite::class);
+    }
+
+    /**
+     * URL до аватарки.
+     */
+    public function getAvatarUrlAttribute(): ?string
+    {
+        return $this->avatar_path ? asset('storage/' . $this->avatar_path) : null;
     }
 }

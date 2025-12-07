@@ -72,7 +72,7 @@ if (!is_null($request->get('stattrak'))) {
         }
 
         // ---------- ПАГІНАЦІЯ ----------
-        $products = $query->paginate(12)->withQueryString();
+        $products = $query->paginate(9)->withQueryString();
 
 
         // ---------- УЛЮБЛЕНІ ТОВАРИ КОРИСТУВАЧА ----------
